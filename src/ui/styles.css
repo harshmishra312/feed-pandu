@@ -1,0 +1,143 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #8fe3ff;
+  overflow: hidden;
+  font-family: "Baloo 2", sans-serif;
+}
+
+#game {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.parent-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 20px 28px;
+  border: 6px solid #43d15b;
+  border-radius: 32px;
+  background: #fffdf2;
+  color: #2b2b3a;
+  font-size: 18px;
+}
+
+.parent-dialog::backdrop {
+  background: rgb(20 83 45 / 45%);
+}
+
+.parent-dialog h2 {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 32px;
+}
+
+.parent-dialog .note {
+  margin: 0 0 12px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: #fff0b8;
+}
+
+.parent-dialog .terms {
+  max-height: 24dvh;
+  overflow: auto;
+  margin-bottom: 14px;
+}
+
+.parent-dialog label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.parent-dialog input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border: 3px solid #bfe8c4;
+  border-radius: 16px;
+  font: inherit;
+}
+
+.parent-dialog button {
+  display: block;
+  width: 100%;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.parent-dialog .primary {
+  padding: 10px;
+  border-radius: 999px;
+  background: #1f8f3a;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.parent-dialog .primary:disabled {
+  opacity: 0.6;
+}
+
+.parent-dialog .link {
+  padding: 8px;
+  background: none;
+  color: #14532d;
+  text-decoration: underline;
+}
+
+.parent-dialog .error {
+  min-height: 1.4em;
+  margin: 0 0 8px;
+  color: #b3261e;
+}
+
+.rotate-hint {
+  display: none;
+}
+
+/* The game is landscape, so a phone held upright gets a nudge. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .rotate-hint {
+    display: block;
+    position: fixed;
+    inset: auto 0 12vh;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #14532d;
+  }
+}
+
+/* Phones held sideways are short, so the login fields sit side by side. */
+@media (max-height: 480px) {
+  .parent-dialog {
+    width: min(620px, calc(100vw - 32px));
+    padding: 8px 24px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .parent-dialog h2 {
+    margin: 0;
+    font-size: 24px;
+  }
+
+  .parent-dialog label {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 49%;
+    margin-bottom: 4px;
+  }
+
+  .parent-dialog .primary {
+    padding: 5px;
+    font-size: 20px;
+  }
+}

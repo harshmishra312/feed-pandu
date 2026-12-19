@@ -1,0 +1,19 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each parent can reach only their own child's progress. Everything else
+    // is denied, because no other path is matched.
+    match /progress/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['stars', 'perNumber', 'updatedAt'])
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 0
+        && request.resource.data.perNumber is map
+        && request.resource.data.perNumber.keys().hasOnly(['1', '2', '3', '4', '5'])
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}

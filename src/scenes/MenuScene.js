@@ -1,0 +1,81 @@
+import Phaser from 'phaser';
+import { Background, WIDTH } from '../art/background.js';
+import { bubbleButton, bubblyTitle, fallingLeaves, textLink, FONT } from '../ui/widgets.js';
+import { showLogin, showParentNotice } from '../ui/parentDialogs.js';
+import { startMusic } from '../audio/sound.js';
+import { getStore } from '../services/store.js';
+
+const CENTER = WIDTH / 2;
+
+export class MenuScene extends Phaser.Scene {
+  constructor() {
+    super('Menu');
+  }
+
+  async create() {
+    this.busy = false;
+    this.background = new Background(this, { mountain: 0, forest: 0, order: [1, 0, 3, 2] });
+    fallingLeaves(this);
+    startMusic(this);
+    bubblyTitle(this, CENTER, 190);
+    this.message = this.add.text(CENTER, 655, '', {
+      fontFamily: FONT, fontStyle: '700', fontSize: '26px', color: '#14532d', align: 'center',
+    }).setOrigin(0.5);
+
+    try {
+      this.store = await getStore();
+      const user = await this.store.currentUser();
+      if (this.scene.isActive()) this.showChoices(user);
+    } catch (error) {
+      console.error(error);
+      this.message.setText('Could not connect. Please check the internet and reload.');
+    }
+  }
+
+  showChoices(user) {
+    this.choices?.forEach((item) => item.destroy());
+    if (user) {
+      this.choices = [bubbleButton(this, CENTER, 430, 'Resume', () => this.once(() => this.play(user)))];
+      if (this.store.needsLogin) {
+        this.choices.push(textLink(this, CENTER, 535, `Log out ${user.email}`, () => this.once(async () => {
+          await this.store.signOut();
+          this.showChoices(null);
+        })));
+      }
+    } else {
+      this.choices = [bubbleButton(this, CENTER, 430, 'Parent Login', () => this.once(() => this.login()))];
+    }
+    this.message.setText(this.store.needsLogin ? '' : 'Login is not connected yet. Progress is saved on this device only.');
+  }
+
+  // Ignores extra taps while a choice is being handled.
+  async once(action) {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      await action();
+    } catch (error) {
+      console.error(error);
+      this.message.setText('Something went wrong. Please try again.');
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  async login() {
+    if (!(await showParentNotice())) return;
+    const user = this.store.needsLogin ? await showLogin(this.store) : { id: 'device', email: null };
+    if (!user) return;
+    this.showChoices(user);
+    await this.play(user);
+  }
+
+  async play(user) {
+    const progress = await this.store.load(user);
+    this.scene.start('Game', { store: this.store, user, progress });
+  }
+
+  update(_time, delta) {
+    this.background.update(delta);
+  }
+}

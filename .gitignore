@@ -8,6 +8,8 @@ dist/
 .env
 .env.*
 !.env.example
+# Fake values for the local emulator, safe to share
+!.env.emulator
 
 # Firebase local emulator / CLI files
 .firebase/
@@ -28,3 +30,9 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# OAKS assignment brief (confidential, not for the public repo)
+assignment/
+
+# Session notes and local tool settings
+COLLAB.md

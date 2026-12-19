@@ -1,19 +1,30 @@
 import Phaser from 'phaser';
-import { PlaceholderScene } from './scenes/PlaceholderScene.js';
+import '@fontsource/baloo-2/latin-700.css';
+import '@fontsource/baloo-2/latin-800.css';
+import './ui/styles.css';
+import { WIDTH, HEIGHT } from './art/background.js';
+import { BootScene } from './scenes/BootScene.js';
+import { MenuScene } from './scenes/MenuScene.js';
+import { GameScene } from './scenes/GameScene.js';
 
-// Single entry point for the Phaser game. Scenes are registered here;
-// add new scenes to the `scene` array as the game grows.
-const config = {
+// Canvas text is drawn once, so the font has to be ready before the game starts.
+await Promise.allSettled([
+  document.fonts.load('700 40px "Baloo 2"'),
+  document.fonts.load('800 40px "Baloo 2"'),
+]);
+
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#1d2b53',
-  width: 960,
-  height: 540,
+  backgroundColor: '#8fe3ff',
+  width: WIDTH,
+  height: HEIGHT,
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [PlaceholderScene],
-};
+  scene: [BootScene, MenuScene, GameScene],
+});
 
-new Phaser.Game(config);
+// Lets a browser console inspect the game during development only.
+if (import.meta.env.DEV) window.game = game;
