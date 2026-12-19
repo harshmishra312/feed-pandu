@@ -2,20 +2,24 @@
 // Short effects are synthesised, so they need no audio files.
 
 const VOICE_LINES = {
-  hungry: [0.05, 2.75],
-  feed1: [4.38, 5.95],
-  feed2: [7.33, 9.02],
-  feed3: [10.13, 11.9],
-  feed4: [13.01, 14.78],
-  feed5: [15.89, 17.9],
-  count1: [18.93, 19.6],
-  count2: [20.37, 21.1],
-  count3: [21.89, 22.46],
-  count4: [23.49, 24.2],
-  count5: [25.01, 25.74],
-  yummy: [26.61, 28.34],
-  again: [29.34, 30.65],
-  go: [31.57, 32.5],
+  hungry: [0.06, 2.81],
+  feed1: [4.38, 5.94],
+  feed2: [7.27, 9.09],
+  feed3: [10.14, 11.97],
+  feed4: [13.03, 14.86],
+  feed5: [15.9, 17.71],
+  count1: [18.74, 19.39],
+  count2: [20.34, 20.95],
+  count3: [21.88, 22.46],
+  count4: [23.47, 24.1],
+  count5: [24.94, 25.75],
+  count6: [36.78, 37.65],
+  count7: [38.66, 39.53],
+  count8: [40.38, 41.12],
+  yummy: [26.35, 28.43],
+  again: [29.26, 30.5],
+  go: [31.49, 32.51],
+  done: [33.42, 35.65],
 };
 
 export function loadSounds(scene) {

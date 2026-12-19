@@ -4,7 +4,7 @@
 // runs in device mode: no login, and progress stays in this browser.
 
 import { firebaseConfig } from '../firebase/config.js';
-import { normalizeProgress } from '../game/progress.js';
+import { normalizeProgress, recordAttempt } from '../game/progress.js';
 
 const LOCAL_KEY = 'feed-pandu:device-progress';
 
@@ -25,8 +25,8 @@ function createDeviceStore() {
     async load() {
       return normalizeProgress(read());
     },
-    async save(_user, progress) {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(progress));
+    async saveAttempt(_user, target, correct) {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(recordAttempt(read(), target, correct)));
     },
     async signOut() {},
   };
@@ -74,8 +74,15 @@ async function createFirebaseStore() {
       const snapshot = await fs.getDoc(progressDoc(user));
       return normalizeProgress(snapshot.data());
     },
-    async save(user, progress) {
-      await fs.setDoc(progressDoc(user), { ...progress, updatedAt: fs.serverTimestamp() });
+    // Adds to the saved counts instead of replacing them, so a second or
+    // offline device never wipes out newer progress.
+    async saveAttempt(user, target, correct) {
+      const points = fs.increment(correct ? 1 : 0);
+      await fs.setDoc(progressDoc(user), {
+        stars: points,
+        perNumber: { [target]: { correct: points, tries: fs.increment(1) } },
+        updatedAt: fs.serverTimestamp(),
+      }, { merge: true });
     },
   };
 }

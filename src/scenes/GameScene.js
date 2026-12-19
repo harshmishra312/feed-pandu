@@ -87,7 +87,10 @@ export class GameScene extends Phaser.Scene {
     this.starLabel = label(130, 60, 48);
     this.fedLabel = label(1090, 420, 120);
     this.showStars();
-    this.done = bubbleButton(this, 1090, 560, 'Done', () => this.checkAnswer(), { width: 230 }).setDepth(10).setVisible(false);
+    this.done = bubbleButton(this, 1090, 560, 'Done', () => this.checkAnswer(), { width: 270, tick: true }).setDepth(10).setVisible(false);
+    this.saveNote = this.add.text(WIDTH / 2, 695, 'Not saved. Please check the internet.', {
+      fontFamily: FONT, fontStyle: '700', fontSize: '24px', color: '#14532d',
+    }).setOrigin(0.5).setDepth(10).setVisible(false);
     textLink(this, 1190, 56, 'Menu', () => this.scene.start('Menu')).setDepth(10);
   }
 
@@ -151,7 +154,7 @@ export class GameScene extends Phaser.Scene {
 
     const correct = isCorrect(this.fed, this.target);
     this.progress = recordAttempt(this.progress, this.target, correct);
-    this.save();
+    this.save(correct);
     if (correct) this.celebrate();
     else this.retry();
   }
@@ -193,10 +196,15 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
-  save() {
-    this.store.save(this.user, this.progress).catch((error) => {
+  async save(correct) {
+    let failed = false;
+    try {
+      await this.store.saveAttempt(this.user, this.target, correct);
+    } catch (error) {
       console.error('Progress was not saved', error);
-    });
+      failed = true;
+    }
+    if (this.scene.isActive()) this.saveNote.setVisible(failed);
   }
 
   // ---- Dragging ----
@@ -217,8 +225,11 @@ export class GameScene extends Phaser.Scene {
 
   drag(pointer) {
     if (!this.held) return;
+    // Checks the whole path since the last move, so a quick flick still counts.
+    const path = new Phaser.Geom.Line(this.held.x, this.held.y, pointer.worldX, pointer.worldY);
+    const mouth = new Phaser.Geom.Circle(this.mouth.x, this.mouth.y, MOUTH_REACH);
     this.held.setPosition(pointer.worldX, pointer.worldY);
-    if (Phaser.Math.Distance.BetweenPoints(this.held, this.mouth) < MOUTH_REACH) this.eat();
+    if (Phaser.Geom.Intersects.LineToCircle(path, mouth)) this.eat();
   }
 
   release() {
@@ -254,12 +265,22 @@ export class GameScene extends Phaser.Scene {
 
   showHint() {
     this.hideHint();
-    if (!this.accepting || this.held || this.fed > 0) return;
+    if (!this.accepting || this.held) return;
+    if (this.fed > 0) {
+      this.remindDone();
+      return;
+    }
     this.hint = this.add.image(PILE.x, PILE.y, 'hand').setOrigin(0.4, 0.05).setDepth(16);
     this.hint.setScale(110 / this.hint.height);
     this.tweens.add({
       targets: this.hint, x: this.mouth.x, y: this.mouth.y, duration: 1300, hold: 300, repeat: -1, repeatDelay: 500, ease: 'Sine.easeInOut',
     });
+  }
+
+  // Said after a pause at any count, so it never gives the answer away.
+  remindDone() {
+    this.voice.say('done');
+    this.tweens.add({ targets: this.done, scale: 1.12, duration: 250, yoyo: true, repeat: 3, ease: 'Sine.easeInOut' });
   }
 
   hideHint() {

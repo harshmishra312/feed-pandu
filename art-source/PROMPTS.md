@@ -12,7 +12,7 @@ Where each asset came from, and prompts for the ones still missing.
 
 > Create a new image, wide 16:9 landscape, in exactly the same flat sticker style with bold dark outlines. Two separate objects side by side with a very wide empty gap between them: on the left, one single bright yellow cartoon banana, lying diagonally. On the right, one cartoon white glove hand with the index finger pointing up, like a tap-here tutorial hand. Bright flat colours, no shading, no faces. Plain solid pure magenta #FF00FF background everywhere, no shadows, no text.
 
-**Voice**, ElevenLabs v4, voice "Piku", `public/audio/voice.mp3`. One recording of every line; `src/audio/sound.js` holds each line's start and end time.
+**Voice**, ElevenLabs v4, voice "Piku", `public/audio/voice.mp3`. Two takes joined into one recording (the second adds "Press the green button when you are done!" and six to eight); `src/audio/sound.js` holds each line's start and end time.
 
 **Backgrounds, sound effects and stand-in music** are made in code.
 

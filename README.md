@@ -12,6 +12,7 @@ A counting game for young children. Pandu asks for 1 to 5 bananas, the child dra
 
 - `npm install`, then `npm run dev`. With no Firebase values it saves progress on the device.
 - With Firebase: copy `.env.example` to `.env` and fill it in.
+- To test logins without touching real accounts, run `npx firebase-tools@14 emulators:start --project demo-feed-pandu --only auth,firestore`, then `npm run dev -- --mode emulator` in a second terminal.
 - `npm test` checks the counting and progress rules.
 
 ## Three times we did not take the AI's first suggestion
@@ -22,6 +23,7 @@ A counting game for young children. Pandu asks for 1 to 5 bananas, the child dra
 
 - Pandu bounces instead of walking. Steps: finish a round and watch him move to the next scene.
 - The parent terms are placeholder text. Steps: press Parent Login.
+- The music is a simple stand-in tune made in code. Steps: open the menu with sound on.
 - There is no forgotten-password option. Steps: press Parent Login, Accept, and look at the login page.
 
 ## With 2 more days

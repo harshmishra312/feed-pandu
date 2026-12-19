@@ -3,13 +3,34 @@ import { playPop } from '../audio/sound.js';
 
 export const FONT = '"Baloo 2", sans-serif';
 
-export function bubbleButton(scene, x, y, label, onClick, { width = 340, height = 100, fontSize = 46 } = {}) {
+// Runs onClick only when the press also started on this item, so a banana drag
+// that ends over a button does not press it.
+function onPress(item, onClick) {
+  let pressed = false;
+  item.on('pointerdown', () => { pressed = true; });
+  item.on('pointerout', () => { pressed = false; });
+  item.on('pointerup', () => {
+    if (!pressed) return;
+    pressed = false;
+    onClick();
+  });
+  return item;
+}
+
+export function bubbleButton(scene, x, y, label, onClick, { width = 340, height = 100, fontSize = 46, tick = false } = {}) {
   const radius = height / 2;
   const art = scene.add.graphics();
   art.fillStyle(0x1f8f3a).fillRoundedRect(-width / 2, -height / 2 + 10, width, height, radius);
   art.fillStyle(0x43d15b).fillRoundedRect(-width / 2, -height / 2, width, height, radius);
   art.fillStyle(0xa4f5a0).fillRoundedRect(-width / 2 + radius * 0.6, -height / 2 + 10, width - radius * 1.2, height * 0.18, height * 0.09);
-  const text = scene.add.text(0, 2, label, {
+  if (tick) {
+    const left = -width / 2 + 40;
+    for (const [color, size] of [[0x1f8f3a, 24], [0xffffff, 14]]) {
+      art.lineStyle(size, color).beginPath().moveTo(left, 4).lineTo(left + 20, 24).lineTo(left + 56, -20).strokePath();
+      art.fillStyle(color).fillCircle(left, 4, size / 2).fillCircle(left + 20, 24, size / 2).fillCircle(left + 56, -20, size / 2);
+    }
+  }
+  const text = scene.add.text(tick ? 38 : 0, 2, label, {
     fontFamily: FONT, fontStyle: '800', fontSize: `${fontSize}px`, color: '#ffffff', stroke: '#1f8f3a', strokeThickness: 8,
   }).setOrigin(0.5);
 
@@ -17,7 +38,7 @@ export function bubbleButton(scene, x, y, label, onClick, { width = 340, height 
   button.setInteractive({ useHandCursor: true });
   button.on('pointerdown', () => scene.tweens.add({ targets: button, scale: 0.92, duration: 70 }));
   button.on('pointerout', () => scene.tweens.add({ targets: button, scale: 1, duration: 120 }));
-  button.on('pointerup', () => {
+  onPress(button, () => {
     playPop(scene);
     scene.tweens.add({ targets: button, scale: 1, duration: 260, ease: 'Back.easeOut' });
     onClick();
@@ -27,10 +48,11 @@ export function bubbleButton(scene, x, y, label, onClick, { width = 340, height 
 
 // Small text link, for choices a child should not be drawn to.
 export function textLink(scene, x, y, label, onClick) {
-  return scene.add.text(x, y, label, {
+  const link = scene.add.text(x, y, label, {
     fontFamily: FONT, fontStyle: '700', fontSize: '28px', color: '#14532d',
     backgroundColor: '#ffffffcc', padding: { x: 18, y: 8 },
-  }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on('pointerup', onClick);
+  }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+  return onPress(link, onClick);
 }
 
 const TITLE_COLORS = ['#ff5d5d', '#ff9f2e', '#ffd02e', '#4ccf5a'];
