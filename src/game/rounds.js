@@ -29,9 +29,3 @@ export function createRoundPicker(random = Math.random) {
 export function isCorrect(fed, target) {
   return fed === target;
 }
-
-// How many bananas still count after a wrong "Done", before the child retries.
-export function fedAfterRetry(fed, target) {
-  // TODO(human): choose the retry rule. Returning 0 always starts the count again.
-  return 0;
-}

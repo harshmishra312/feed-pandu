@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { playPop } from '../audio/sound.js';
+import { RES, canvasTexture } from './screen.js';
 
 export const FONT = '"Baloo 2", sans-serif';
 
@@ -31,7 +32,7 @@ export function bubbleButton(scene, x, y, label, onClick, { width = 340, height 
     }
   }
   const text = scene.add.text(tick ? 38 : 0, 2, label, {
-    fontFamily: FONT, fontStyle: '800', fontSize: `${fontSize}px`, color: '#ffffff', stroke: '#1f8f3a', strokeThickness: 8,
+    fontFamily: FONT, resolution: RES, fontStyle: '800', fontSize: `${fontSize}px`, color: '#ffffff', stroke: '#1f8f3a', strokeThickness: 8,
   }).setOrigin(0.5);
 
   const button = scene.add.container(x, y, [art, text]).setSize(width, height + 10);
@@ -49,7 +50,7 @@ export function bubbleButton(scene, x, y, label, onClick, { width = 340, height 
 // Small text link, for choices a child should not be drawn to.
 export function textLink(scene, x, y, label, onClick) {
   const link = scene.add.text(x, y, label, {
-    fontFamily: FONT, fontStyle: '700', fontSize: '28px', color: '#14532d',
+    fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: '28px', color: '#14532d',
     backgroundColor: '#ffffffcc', padding: { x: 18, y: 8 },
   }).setOrigin(0.5).setInteractive({ useHandCursor: true });
   return onPress(link, onClick);
@@ -62,7 +63,7 @@ export function bubblyTitle(scene, x, y, words = 'Feed Pandu') {
   const letters = [...words].map((char, i) => ({
     char,
     text: char === ' ' ? null : scene.add.text(0, 0, char, {
-      fontFamily: FONT, fontStyle: '800', fontSize: '170px', color: TITLE_COLORS[i % TITLE_COLORS.length],
+      fontFamily: FONT, resolution: RES, fontStyle: '800', fontSize: '170px', color: TITLE_COLORS[i % TITLE_COLORS.length],
       stroke: '#ffffff', strokeThickness: 26, padding: { x: 4, y: 10 },
     }).setOrigin(0.5),
   }));
@@ -92,24 +93,21 @@ export function bubblyTitle(scene, x, y, words = 'Feed Pandu') {
 }
 
 export function fallingLeaves(scene) {
-  if (!scene.textures.exists('leaf')) {
-    const texture = scene.textures.createCanvas('leaf', 44, 20);
-    const ctx = texture.getContext();
+  canvasTexture(scene, 'leaf', 44, 20, (ctx) => {
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.moveTo(0, 10);
     ctx.quadraticCurveTo(22, -8, 44, 10);
     ctx.quadraticCurveTo(22, 28, 0, 10);
     ctx.fill();
-    texture.refresh();
-  }
+  });
   return scene.add.particles(0, -30, 'leaf', {
     x: { min: 0, max: 1380 },
     lifespan: 9000,
     speedY: { min: 70, max: 120 },
     speedX: { min: -50, max: 10 },
     rotate: { start: 0, end: 420 },
-    scale: { min: 0.6, max: 1.1 },
+    scale: { min: 0.6 / RES, max: 1.1 / RES },
     tint: [0x3fbf4a, 0x79c93a, 0xffd02e],
     frequency: 420,
     advance: 7000,
@@ -119,7 +117,7 @@ export function fallingLeaves(scene) {
 // Speech bubble whose tail points down towards Pandu.
 export function speechBubble(scene, x, y, message) {
   const text = scene.add.text(0, 0, message, {
-    fontFamily: FONT, fontStyle: '700', fontSize: '36px', color: '#2b2b3a', align: 'center',
+    fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: '36px', color: '#2b2b3a', align: 'center',
   }).setOrigin(0.5);
   const w = text.width + 60;
   const h = text.height + 34;
@@ -132,4 +130,35 @@ export function speechBubble(scene, x, y, message) {
   const bubble = scene.add.container(x, y, [art, text]).setScale(0);
   scene.tweens.add({ targets: bubble, scale: 1, duration: 320, ease: 'Back.easeOut' });
   return bubble;
+}
+
+// Shows a wrong answer side by side: what Pandu wanted and what he was given.
+// Extra bananas turn red and missing ones are faint.
+export function countCard(scene, x, y, wanted, gave) {
+  const write = (dx, dy, message, size, color) => scene.add.text(dx, dy, message, {
+    fontFamily: FONT, resolution: RES, fontStyle: '800', fontSize: `${size}px`, color,
+  }).setOrigin(0, 0.5);
+  const art = scene.add.graphics();
+  art.fillStyle(0xffffff).lineStyle(6, 0x2b2b3a);
+  art.fillRoundedRect(-260, -165, 520, 330, 30).strokeRoundedRect(-260, -165, 520, 330, 30);
+  const title = write(0, -125, gave > wanted ? 'Too many!' : 'Not enough!', 44, '#d9482b').setOrigin(0.5);
+
+  const row = (top, label, total, slots) => [
+    write(-230, top, label, 28, '#2b2b3a'),
+    write(-230, top + 50, String(total), 60, '#1f8f3a'),
+    ...Array.from({ length: slots }, (_, i) => {
+      const banana = scene.add.image(-160 + i * 50, top + 48, 'banana');
+      banana.setScale(50 / banana.width);
+      if (i >= total) banana.setAlpha(0.22);
+      else if (i >= wanted) banana.setTint(0xff6b5d);
+      return banana;
+    }),
+  ];
+  const card = scene.add.container(x, y, [
+    art, title,
+    ...row(-75, 'Pandu wanted', wanted, wanted),
+    ...row(50, 'You gave', gave, Math.max(wanted, gave)),
+  ]).setScale(0);
+  scene.tweens.add({ targets: card, scale: 1, duration: 320, ease: 'Back.easeOut' });
+  return card;
 }

@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { Background, WIDTH } from '../art/background.js';
+import { Background } from '../art/background.js';
 import { bubbleButton, bubblyTitle, fallingLeaves, textLink, FONT } from '../ui/widgets.js';
 import { showLogin, showParentNotice } from '../ui/parentDialogs.js';
 import { startMusic } from '../audio/sound.js';
 import { getStore } from '../services/store.js';
+import { WIDTH, RES, useSharpCamera } from '../ui/screen.js';
 
 const CENTER = WIDTH / 2;
 
@@ -13,13 +14,14 @@ export class MenuScene extends Phaser.Scene {
   }
 
   async create() {
+    useSharpCamera(this);
     this.busy = false;
     this.background = new Background(this, { mountain: 0, forest: 0, order: [1, 0, 3, 2] });
     fallingLeaves(this);
     startMusic(this);
     bubblyTitle(this, CENTER, 190);
     this.message = this.add.text(CENTER, 655, '', {
-      fontFamily: FONT, fontStyle: '700', fontSize: '26px', color: '#14532d', align: 'center',
+      fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: '26px', color: '#14532d', align: 'center',
     }).setOrigin(0.5);
 
     try {

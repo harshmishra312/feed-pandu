@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { Background, WIDTH } from '../art/background.js';
+import { Background } from '../art/background.js';
 import { Voice, playCheer, playMunch, playPop, startMusic } from '../audio/sound.js';
-import { bubbleButton, speechBubble, textLink, FONT } from '../ui/widgets.js';
-import { createRoundPicker, fedAfterRetry, isCorrect } from '../game/rounds.js';
+import { bubbleButton, countCard, speechBubble, textLink, FONT } from '../ui/widgets.js';
+import { WIDTH, RES, canvasTexture, useSharpCamera } from '../ui/screen.js';
+import { createRoundPicker, isCorrect } from '../game/rounds.js';
 import { recordAttempt } from '../game/progress.js';
 
 const PANDU = { x: 720, y: 655, height: 390 };
@@ -28,6 +29,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
+    useSharpCamera(this);
     this.nextTarget = createRoundPicker();
     this.background = new Background(this);
     this.voice = new Voice(this);
@@ -41,7 +43,7 @@ export class GameScene extends Phaser.Scene {
       speed: { min: 80, max: 220 },
       angle: { min: 20, max: 160 },
       gravityY: 600,
-      scale: { start: 1, end: 0.3 },
+      scale: { start: 1 / RES, end: 0.3 / RES },
       lifespan: 800,
       tint: [0x4ccf5a, 0x8be36a, 0xffd02e],
       emitting: false,
@@ -56,14 +58,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   createPandu() {
-    if (!this.textures.exists('crumb')) {
-      const texture = this.textures.createCanvas('crumb', 20, 20);
-      const ctx = texture.getContext();
+    canvasTexture(this, 'crumb', 20, 20, (ctx) => {
       ctx.fillStyle = '#ffffff';
       ctx.arc(10, 10, 10, 0, Math.PI * 2);
       ctx.fill();
-      texture.refresh();
-    }
+    });
     this.pandu = this.add.image(PANDU.x, PANDU.y, 'pandu-idle').setOrigin(0.5, 1);
     this.pandu.setScale(PANDU.height / this.pandu.height);
     this.baseScale = this.pandu.scale;
@@ -81,7 +80,7 @@ export class GameScene extends Phaser.Scene {
 
   createHud() {
     const label = (x, y, size) => this.add.text(x, y, '', {
-      fontFamily: FONT, fontStyle: '800', fontSize: `${size}px`, color: '#ffffff', stroke: '#2b2b3a', strokeThickness: 10,
+      fontFamily: FONT, resolution: RES, fontStyle: '800', fontSize: `${size}px`, color: '#ffffff', stroke: '#2b2b3a', strokeThickness: 10,
     }).setOrigin(0.5).setDepth(10);
     this.request = label(WIDTH / 2, 62, 62);
     this.starLabel = label(130, 60, 48);
@@ -89,7 +88,7 @@ export class GameScene extends Phaser.Scene {
     this.showStars();
     this.done = bubbleButton(this, 1090, 560, 'Done', () => this.checkAnswer(), { width: 270, tick: true }).setDepth(10).setVisible(false);
     this.saveNote = this.add.text(WIDTH / 2, 695, 'Not saved. Please check the internet.', {
-      fontFamily: FONT, fontStyle: '700', fontSize: '24px', color: '#14532d',
+      fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: '24px', color: '#14532d',
     }).setOrigin(0.5).setDepth(10).setVisible(false);
     textLink(this, 1190, 56, 'Menu', () => this.scene.start('Menu')).setDepth(10);
   }
@@ -187,11 +186,17 @@ export class GameScene extends Phaser.Scene {
 
   retry() {
     this.pose('ask');
-    this.voice.say('again', `feed${this.target}`);
+    const card = countCard(this, 300, 290, this.target, this.fed).setDepth(12);
     this.bubble = speechBubble(this, 1000, 220, "Let's count again!").setDepth(5);
-    this.time.delayedCall(1400, () => {
+    const seconds = this.voice.say(
+      `wanted${this.target}`, `gave${this.fed}`, this.fed > this.target ? 'tooMany' : 'notEnough', 'again',
+    );
+    // The card stays until Pandu has finished explaining, then the count
+    // starts again from nothing.
+    this.time.delayedCall(seconds * 1000 + 400, () => {
+      card.destroy();
       this.pose('idle');
-      this.setFed(fedAfterRetry(this.fed, this.target));
+      this.setFed(0);
       this.dropPile();
     });
   }

@@ -20,6 +20,21 @@ const VOICE_LINES = {
   again: [29.26, 30.5],
   go: [31.49, 32.51],
   done: [33.42, 35.65],
+  wanted1: [42.05, 43.86],
+  wanted2: [45.67, 47.75],
+  wanted3: [49.03, 51.13],
+  wanted4: [52.36, 54.41],
+  wanted5: [55.65, 57.72],
+  gave1: [58.74, 60.68],
+  gave2: [62.02, 63.79],
+  gave3: [65.08, 66.9],
+  gave4: [68.19, 70.02],
+  gave5: [71.31, 73.23],
+  gave6: [74.52, 76.44],
+  gave7: [77.64, 79.52],
+  gave8: [80.76, 82.62],
+  tooMany: [83.07, 85.33],
+  notEnough: [86.31, 87.63],
 };
 
 export function loadSounds(scene) {
@@ -27,7 +42,7 @@ export function loadSounds(scene) {
 }
 
 // Speaks lines one after another. A new call replaces whatever is playing, so
-// lines never overlap.
+// lines never overlap. Returns how many seconds the new lines take.
 export class Voice {
   constructor(scene) {
     this.sound = scene.sound.add('voice');
@@ -42,7 +57,9 @@ export class Voice {
   say(...names) {
     this.sound.stop();
     this.queue = names.filter((name) => VOICE_LINES[name]);
+    const seconds = this.queue.reduce((sum, name) => sum + VOICE_LINES[name][1] - VOICE_LINES[name][0], 0);
     this.playNext();
+    return seconds;
   }
 
   playNext() {

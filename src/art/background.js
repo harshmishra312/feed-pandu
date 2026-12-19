@@ -3,9 +3,8 @@
 // different palette and a new mountain order, not new image files.
 
 import Phaser from 'phaser';
+import { WIDTH, HEIGHT, RES, canvasTexture } from '../ui/screen.js';
 
-export const WIDTH = 1280;
-export const HEIGHT = 720;
 export const GROUND_Y = 585;
 
 const SKY = '#8fe3ff';
@@ -31,14 +30,6 @@ const MOUNTAINS = [
   { w: 180, h: 480, lean: -8 },
   { w: 300, h: 390, lean: 16 },
 ];
-
-function canvasTexture(scene, key, w, h, draw) {
-  if (scene.textures.exists(key)) return key;
-  const texture = scene.textures.createCanvas(key, w, h);
-  draw(texture.getContext());
-  texture.refresh();
-  return key;
-}
 
 function cloudTexture(scene) {
   return canvasTexture(scene, 'cloud', 260, 120, (ctx) => {
@@ -167,7 +158,7 @@ export class Background {
     scene.add.rectangle(0, 0, WIDTH, HEIGHT, Phaser.Display.Color.HexStringToColor(SKY).color)
       .setOrigin(0).setDepth(-50);
     this.clouds = [[120, 110, 0.9], [520, 70, 0.7], [860, 150, 1], [1220, 90, 0.8]].map(([x, y, scale]) =>
-      scene.add.image(x, y, cloudTexture(scene)).setScale(scale).setDepth(-40));
+      scene.add.image(x, y, cloudTexture(scene)).setScale(scale / RES).setDepth(-40));
     this.layers = this.buildLayers(0, look);
   }
 
@@ -186,13 +177,13 @@ export class Background {
     const mountains = scene.add.container(offsetX, 0).setDepth(-30);
     look.order.forEach((shape, slot) => {
       const x = 170 + slot * 315 + Phaser.Math.Between(-30, 30);
-      mountains.add(scene.add.image(x, GROUND_Y + 10, mountainTexture(scene, shape, look.mountain)).setOrigin(0.5, 1));
+      mountains.add(scene.add.image(x, GROUND_Y + 10, mountainTexture(scene, shape, look.mountain)).setOrigin(0.5, 1).setScale(1 / RES));
     });
     const far = scene.add.container(offsetX, 0, [
-      scene.add.image(0, 0, farForestTexture(scene, look.forest)).setOrigin(0),
+      scene.add.image(0, 0, farForestTexture(scene, look.forest)).setOrigin(0).setScale(1 / RES),
     ]).setDepth(-20);
     const near = scene.add.container(offsetX, 0, [
-      scene.add.image(0, 0, nearForestTexture(scene, look.forest)).setOrigin(0),
+      scene.add.image(0, 0, nearForestTexture(scene, look.forest)).setOrigin(0).setScale(1 / RES),
     ]).setDepth(-10);
     return { mountains, far, near };
   }

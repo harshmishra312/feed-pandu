@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRoundPicker, isCorrect, fedAfterRetry, NUMBERS } from '../src/game/rounds.js';
+import { createRoundPicker, isCorrect, NUMBERS } from '../src/game/rounds.js';
 import { normalizeProgress, recordAttempt } from '../src/game/progress.js';
 
 test('every set of five rounds contains 1 to 5, with no repeats in a row', () => {
@@ -18,16 +18,6 @@ test('only the exact amount is correct', () => {
   assert.equal(isCorrect(3, 3), true);
   assert.equal(isCorrect(2, 3), false);
   assert.equal(isCorrect(4, 3), false);
-});
-
-test('a retry never leaves more bananas than the target', () => {
-  for (const target of NUMBERS) {
-    for (let fed = 0; fed <= 8; fed++) {
-      if (fed === target) continue;
-      const kept = fedAfterRetry(fed, target);
-      assert.ok(kept >= 0 && kept <= target && kept <= fed);
-    }
-  }
 });
 
 test('attempts update stars and per-number counts without changing the original', () => {
