@@ -14,4 +14,18 @@ Format for each entry:
 
 ## Log
 
-_No overrides recorded yet._
+### 1. The child presses Done
+
+- **Date:** 2026-12-19
+- **AI suggestion:** end the round by itself when the right number of bananas is reached (reviewer chat, "build auto-finish for now")
+- **What we did instead:** a Done button, so the child decides when to stop
+- **Why:** if the round ends by itself, a child who doesn't know "three" and would have given four never finds out that four was wrong
+- **Where:** `src/scenes/GameScene.js` (`checkAnswer`), commit `5f135e3`. Chat: "Review the Oaks assignment folder", 17:53, and the builder chat, about 19:00
+
+### 2. Say exactly what was wrong
+
+- **Date:** 2026-12-19
+- **AI suggestion:** after a wrong answer, only say "Let's count again!" and refill the pile
+- **What we did instead:** Pandu says how many he wanted, how many he was given, and whether that was too many or not enough. A card shows both amounts
+- **Why:** the child should learn whether their number was higher or lower than the one Pandu wanted
+- **Where:** `src/scenes/GameScene.js` (`retry`) and `src/ui/widgets.js` (`countCard`), commit `70ce843`. Chat: builder chat, about 19:00
