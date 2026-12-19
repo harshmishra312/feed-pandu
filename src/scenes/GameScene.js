@@ -285,7 +285,10 @@ export class GameScene extends Phaser.Scene {
 
   hideHint() {
     this.hintTimer?.remove();
-    this.hint?.destroy();
+    if (!this.hint) return;
+    // The hint's tween repeats forever, so it has to be stopped by hand.
+    this.tweens.killTweensOf(this.hint);
+    this.hint.destroy();
     this.hint = null;
   }
 
