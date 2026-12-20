@@ -9,7 +9,7 @@ A counting game for young children. Pandu asks for 1 to 5 bananas, the child dra
 
 ## Decisions where I didn't take the AI's first suggestion
 
-- **The child presses Done.** The AI suggested ending the round at the right number. I chose a Done button, because a child who would have given four never learns that four was wrong. `src/scenes/GameScene.js` (`checkAnswer`), commit `5f135e3`. [Chat, 19 Dec, 19:01](https://claude.ai/artifact/8BLBafbP8g74kzFAXGw64a#done).
+- **One shared document for both chats.** I used two Claude chats, one to build and one to review. The AI suggested they hand work over through git commits. I asked for a document both keep updating, because I didn't want to carry messages between them. `COLLAB.md` (kept out of the repo, see `.gitignore`), commit `5f135e3`. [Chat, 19 Dec, 17:49](https://claude.ai/artifact/8BLBafbP8g74kzFAXGw64a#shared-log).
 - **Say exactly what was wrong.** The AI only said "Let's count again!". Now Pandu says how many he wanted and got, and a card shows both, so the child learns if they were too high or too low. `src/ui/widgets.js` (`countCard`), commit `70ce843`. [Chat, 19 Dec, 19:01](https://claude.ai/artifact/8BLBafbP8g74kzFAXGw64a#feedback).
 - **Pandu walks.** The AI had him bounce on the spot between scenes. I asked for a real walk, because he is meant to be going somewhere. `src/scenes/GameScene.js` (`walk`), commit `b476f78`. [Chat, 20 Dec, 16:03](https://claude.ai/artifact/8BLBafbP8g74kzFAXGw64a#walk).
 - **Full screen on phones.** The AI only asked players to turn the phone sideways. On my Samsung the browser bar stayed and made the game small, so I asked for full screen, on phones only. `src/ui/fullscreen.js`, commit `2c17c78`. [Chat, 20 Dec, 16:31](https://claude.ai/artifact/8BLBafbP8g74kzFAXGw64a#full-screen).
@@ -33,7 +33,7 @@ A counting game for young children. Pandu asks for 1 to 5 bananas, the child dra
 
 ## Time spent
 
-- About 1 hour 40 minutes so far. Sessions are in `TIME.md`.
+- About 1 hour 45 minutes so far. Sessions are in `TIME.md`.
 
 ## Run it
 

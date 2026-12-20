@@ -14,13 +14,13 @@ Format for each entry:
 
 ## Log
 
-### 1. The child presses Done
+### 1. One shared document for both chats
 
 - **Date:** 2026-12-19
-- **AI suggestion:** end the round by itself when the right number of bananas is reached (reviewer chat, "build auto-finish for now")
-- **What I decided:** I chose a Done button, so the child decides when to stop
-- **Why:** if the round ends by itself, a child who doesn't know "three" and would have given four never finds out that four was wrong
-- **Where:** `src/scenes/GameScene.js` (`checkAnswer`), commit `5f135e3`. [Chat, 19:01](https://claude.ai/artifact/8BLBafbP8g74kzFAXGw64a#done)
+- **AI suggestion:** the two Claude chats hand work over through git commits, with the other chat reading the repo
+- **What I decided:** I asked for a shared document that both chats keep updating, if they couldn't talk to each other directly
+- **Why:** I didn't want to carry messages between them
+- **Where:** `COLLAB.md`, kept out of the repo through `.gitignore` in commit `5f135e3`. [Chat, 17:49](https://claude.ai/artifact/8BLBafbP8g74kzFAXGw64a#shared-log)
 
 ### 2. Say exactly what was wrong
 
