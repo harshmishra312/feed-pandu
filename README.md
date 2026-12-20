@@ -29,7 +29,7 @@ A counting game for young children. Pandu asks for 1 to 5 bananas, the child dra
 
 ## Time spent
 
-- About 1 hour 5 minutes so far. Sessions are in `TIME.md`.
+- About 1 hour 10 minutes so far. Sessions are in `TIME.md`.
 
 ## Run it
 

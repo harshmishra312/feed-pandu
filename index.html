@@ -4,9 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Feed Pandu</title>
+    <link rel="icon" href="/favicon.png" />
+    <style>
+      /* Shown before anything else has downloaded. */
+      body { background: #8fe3ff; }
+      .loading { position: fixed; inset: 45% 0 auto; margin: 0; text-align: center; font: 700 28px sans-serif; color: #14532d; }
+    </style>
   </head>
   <body>
     <div id="game"></div>
+    <p class="loading">Loading...</p>
     <p class="rotate-hint">Turn your phone sideways to play</p>
     <script type="module" src="/src/main.js"></script>
   </body>

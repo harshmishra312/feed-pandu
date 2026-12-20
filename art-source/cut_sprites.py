@@ -51,7 +51,7 @@ def cut(path, expected):
 def save(piece, name, height):
     image = Image.fromarray(piece, "RGBA")
     image = image.resize((round(image.width * height / image.height), height), Image.LANCZOS)
-    image.save(OUT / f"{name}.png", optimize=True)
+    image.save(OUT / f"{name}.webp", quality=88, method=6)
     print(name, image.size)
 
 
@@ -89,3 +89,11 @@ save_set(cut(SOURCE / "walk-sheet.png", 4), [f"pandu-walk{i}" for i in range(1, 
 banana, hand = cut(SOURCE / "props-sheet.png", 2)
 save(banana, "banana", 220)
 save(hand, "hand", 240)
+
+# Browser tab icon: Pandu's face from the first sitting pose.
+idle = Image.open(OUT / "pandu-idle.webp").convert("RGBA")
+head_area = idle.crop((0, 0, idle.width, 330))
+face = head_area.crop(head_area.getbbox())
+icon = Image.new("RGBA", (max(face.size),) * 2)
+icon.paste(face, ((icon.width - face.width) // 2, (icon.height - face.height) // 2))
+icon.resize((64, 64), Image.LANCZOS).save("public/favicon.png", optimize=True)

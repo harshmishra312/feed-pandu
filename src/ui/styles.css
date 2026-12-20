@@ -107,8 +107,9 @@ html, body {
   .rotate-hint {
     display: block;
     position: fixed;
-    inset: auto 0 12vh;
+    inset: auto 16px 12vh;
     text-align: center;
+    text-wrap: balance;
     font-size: 24px;
     font-weight: 800;
     color: #14532d;

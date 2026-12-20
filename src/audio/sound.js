@@ -37,25 +37,23 @@ const VOICE_LINES = {
   notEnough: [86.31, 87.63],
 };
 
-export function loadSounds(scene) {
-  scene.load.audio('voice', 'audio/voice.mp3');
-}
-
 // Speaks lines one after another. A new call replaces whatever is playing, so
 // lines never overlap. Returns how many seconds the new lines take.
 export class Voice {
   constructor(scene) {
+    this.queue = [];
+    // If the recording could not be loaded, the game still works without it.
+    if (!scene.cache.audio.exists('voice')) return;
     this.sound = scene.sound.add('voice');
     for (const [name, [start, end]] of Object.entries(VOICE_LINES)) {
       this.sound.addMarker({ name, start, duration: end - start });
     }
-    this.queue = [];
     this.sound.on('complete', () => this.playNext());
     scene.events.once('shutdown', () => this.sound.destroy());
   }
 
   say(...names) {
-    this.sound.stop();
+    this.sound?.stop();
     this.queue = names.filter((name) => VOICE_LINES[name]);
     const seconds = this.queue.reduce((sum, name) => sum + VOICE_LINES[name][1] - VOICE_LINES[name][0], 0);
     this.playNext();
@@ -64,7 +62,7 @@ export class Voice {
 
   playNext() {
     const name = this.queue.shift();
-    if (name) this.sound.play(name);
+    if (name) this.sound?.play(name);
   }
 }
 

@@ -4,6 +4,7 @@ import { bubbleButton, bubblyTitle, fallingLeaves, textLink, FONT } from '../ui/
 import { showLogin, showParentNotice } from '../ui/parentDialogs.js';
 import { startMusic } from '../audio/sound.js';
 import { getStore } from '../services/store.js';
+import { loadGameAssets } from '../ui/assets.js';
 import { WIDTH, RES, useSharpCamera } from '../ui/screen.js';
 
 const CENTER = WIDTH / 2;
@@ -15,6 +16,7 @@ export class MenuScene extends Phaser.Scene {
 
   async create() {
     useSharpCamera(this);
+    document.querySelector('.loading')?.remove();
     this.busy = false;
     this.background = new Background(this, { mountain: 0, forest: 0, order: [1, 0, 3, 2] });
     fallingLeaves(this);
@@ -23,6 +25,8 @@ export class MenuScene extends Phaser.Scene {
     this.message = this.add.text(CENTER, 655, '', {
       fontFamily: FONT, resolution: RES, fontStyle: '700', fontSize: '26px', color: '#14532d', align: 'center',
     }).setOrigin(0.5);
+
+    this.startLoading();
 
     try {
       this.store = await getStore();
@@ -58,7 +62,7 @@ export class MenuScene extends Phaser.Scene {
       await action();
     } catch (error) {
       console.error(error);
-      this.message.setText('Something went wrong. Please try again.');
+      this.message.setText('Something went wrong. Please check the internet and try again.');
     } finally {
       this.busy = false;
     }
@@ -72,8 +76,28 @@ export class MenuScene extends Phaser.Scene {
     await this.play(user);
   }
 
+  startLoading() {
+    this.assets = loadGameAssets(this);
+    // A failure only matters once the player wants to start.
+    this.assets.catch(() => {});
+  }
+
+  async waitForAssets() {
+    try {
+      await this.assets;
+    } catch (error) {
+      this.startLoading(); // Ready for the next press.
+      throw error;
+    }
+  }
+
   async play(user) {
-    const progress = await this.store.load(user);
+    const showPercent = (value) => this.message.setText(`Loading ${Math.round(value * 100)}%`);
+    if (this.load.isLoading()) {
+      showPercent(this.load.progress);
+      this.load.on('progress', showPercent);
+    }
+    const [progress] = await Promise.all([this.store.load(user), this.waitForAssets()]);
     this.scene.start('Game', { store: this.store, user, progress });
   }
 
