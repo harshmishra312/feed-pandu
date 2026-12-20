@@ -13,7 +13,7 @@ export class BootScene extends Phaser.Scene {
     const bar = this.add.rectangle(WIDTH / 2 - 244, HEIGHT / 2, 488, 24, 0x43d15b).setOrigin(0, 0.5).setScale(0, 1);
     this.load.on('progress', (value) => bar.setScale(value, 1));
 
-    for (const pose of ['idle', 'ask', 'chew', 'cheer']) {
+    for (const pose of ['idle', 'ask', 'chew', 'cheer', 'walk1', 'walk2', 'walk3', 'walk4']) {
       this.load.image(`pandu-${pose}`, `images/pandu-${pose}.png`);
     }
     this.load.image('banana', 'images/banana.png');

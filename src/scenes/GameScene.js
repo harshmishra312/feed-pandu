@@ -7,6 +7,9 @@ import { createRoundPicker, isCorrect } from '../game/rounds.js';
 import { recordAttempt } from '../game/progress.js';
 
 const PANDU = { x: 720, y: 655, height: 390 };
+// Standing up he is a little taller than sitting down.
+const WALK_HEIGHT = 440;
+const WALK_STEP = 150;
 const PILE = { x: 250, y: 610 };
 // More bananas than any round needs, so the child has to count and stop.
 const PILE_SIZE = 8;
@@ -170,18 +173,33 @@ export class GameScene extends Phaser.Scene {
 
   walkOn() {
     this.setFed(0);
-    this.pose('idle');
-    this.breathe();
     this.request.setText('');
+    this.walk();
     this.tweens.add({ targets: this.pile, x: `-=${WIDTH}`, duration: 1600, ease: 'Sine.easeInOut' });
-    this.tweens.add({
-      targets: this.pandu, y: PANDU.y - 24, duration: 170, yoyo: true, repeat: 6, ease: 'Quad.easeOut',
-    });
-    this.tweens.add({ targets: this.pandu, angle: { from: -6, to: 6 }, duration: 340, yoyo: true, repeat: 3 });
     this.background.travel(2600, () => {
-      this.breathe();
+      this.stopWalking();
       this.startRound();
     });
+  }
+
+  // Pandu walks on the spot while the scenery scrolls past him.
+  walk() {
+    this.tweens.killTweensOf(this.pandu);
+    this.pandu.setPosition(PANDU.x, PANDU.y).setAngle(0);
+    let frame = 1;
+    const step = () => {
+      this.pose(`walk${frame}`);
+      this.pandu.setScale(WALK_HEIGHT / this.pandu.height);
+      frame = (frame % 4) + 1;
+    };
+    step();
+    this.walkTimer = this.time.addEvent({ delay: WALK_STEP, loop: true, callback: step });
+  }
+
+  stopWalking() {
+    this.walkTimer.remove();
+    this.pose('idle');
+    this.breathe();
   }
 
   retry() {

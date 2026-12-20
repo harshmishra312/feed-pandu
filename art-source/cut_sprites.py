@@ -57,18 +57,34 @@ def save(piece, name, height):
 
 OUT.mkdir(parents=True, exist_ok=True)
 
-# Every pose shares one canvas size and is centred on the feet.
-poses = cut(SOURCE / "pandu-sheet.png", 4)
-height = max(p.shape[0] for p in poses)
-centres = []
-for p in poses:
-    feet = np.flatnonzero((p[-p.shape[0] // 5:, :, 3] > 128).any(axis=0))
-    centres.append((feet[0] + feet[-1]) // 2)
-half = max(max(c, p.shape[1] - c) for p, c in zip(poses, centres)) + 2
-for p, c, name in zip(poses, centres, ["idle", "ask", "chew", "cheer"]):
-    canvas = np.zeros((height, half * 2, 4), np.uint8)
-    canvas[height - p.shape[0]:, half - c:half - c + p.shape[1]] = p
-    save(canvas, f"pandu-{name}", 620)
+
+def save_set(pieces, names, scale, anchor):
+    """Puts every piece on one canvas size, so swapping them never jumps."""
+    height = max(p.shape[0] for p in pieces)
+    centres = [anchor(p) for p in pieces]
+    half = max(max(c, p.shape[1] - c) for p, c in zip(pieces, centres)) + 2
+    for p, c, name in zip(pieces, centres, names):
+        canvas = np.zeros((height, half * 2, 4), np.uint8)
+        canvas[height - p.shape[0]:, half - c:half - c + p.shape[1]] = p
+        save(canvas, name, scale)
+
+
+def middle(piece, rows):
+    columns = np.flatnonzero((piece[rows, :, 3] > 128).any(axis=0))
+    return (columns[0] + columns[-1]) // 2
+
+
+def feet(piece):
+    return middle(piece, slice(-(piece.shape[0] // 5), None))
+
+
+def head(piece):
+    return middle(piece, slice(0, piece.shape[0] // 3))
+
+
+# Sitting poses line up on the feet. Walking feet move, so those use the head.
+save_set(cut(SOURCE / "pandu-sheet.png", 4), ["pandu-idle", "pandu-ask", "pandu-chew", "pandu-cheer"], 620, feet)
+save_set(cut(SOURCE / "walk-sheet.png", 4), [f"pandu-walk{i}" for i in range(1, 5)], 700, head)
 
 banana, hand = cut(SOURCE / "props-sheet.png", 2)
 save(banana, "banana", 220)
