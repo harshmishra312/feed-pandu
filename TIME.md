@@ -9,5 +9,6 @@ Log every work session. Keep minutes honest; round to the nearest 5.
 | 2026-12-19 | Fixes from the code review        | 5       | 18:05 to 18:11. Claude worked while Harsh was out. |
 | 2026-12-19 | Harsh tested the game             | 10      | About 18:50 to 19:00. Both parent logins and saving work. |
 | 2026-12-19 | Wrong-answer feedback, sharp text | 5       | 19:00 to 19:05. |
+| 2026-12-20 | Walking animation and README      | 5       | 16:04 to 16:09. |
 
-**Total minutes:** 60
+**Total minutes:** 65

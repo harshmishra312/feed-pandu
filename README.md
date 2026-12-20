@@ -1,39 +1,41 @@
 # Feed Pandu
 
-> Draft. Lines marked TODO need Harsh.
-
 A counting game for young children. Pandu asks for 1 to 5 bananas, the child drags them to his mouth, then presses Done.
 
-- **Live link:** TODO
-- **Test logins:** TODO, two parent accounts (send these privately, not in a public repo)
-- **AI chat history:** TODO
+- **Play:** https://feed-pandu.web.app (on a phone, turn it sideways)
+- **Test logins:** two parent accounts, sent with the submission
+- **Built with:** Phaser 3, Vite, and Firebase login, database and hosting on the free plan
 
-## Run it
+## 3 times I didn't take the AI's first suggestion
 
-- `npm install`, then `npm run dev`. With no Firebase values it saves progress on the device.
-- With Firebase: copy `.env.example` to `.env` and fill it in.
-- To test logins without touching real accounts, run `npx firebase-tools@14 emulators:start --project demo-feed-pandu --only auth,firestore`, then `npm run dev -- --mode emulator` in a second terminal.
-- `npm test` checks the counting and progress rules.
-
-## Three times we did not take the AI's first suggestion
-
-- TODO: from `DECISIONS.md`
+- **The child presses Done.** The AI suggested ending the round at the right number. I added a Done button, because a child who would have given four never learns that four was wrong. `src/scenes/GameScene.js` (`checkAnswer`), commit `5f135e3`. Chat: 19 Dec, 17:53 and about 19:00.
+- **Say exactly what was wrong.** The AI only said "Let's count again!". Now Pandu says how many he wanted and got, and a card shows both, so the child learns if they were too high or too low. `src/ui/widgets.js` (`countCard`), commit `70ce843`. Chat: 19 Dec, about 19:00.
+- **Pandu walks.** The AI had him bounce on the spot between scenes. I asked for a real walk, because he is meant to be going somewhere. `src/scenes/GameScene.js` (`walk`), commit `b476f78`. Chat: 20 Dec, about 16:00.
 
 ## Known issues
 
-- Pandu bounces instead of walking. Steps: finish a round and watch him move to the next scene.
-- The parent terms are placeholder text. Steps: press Parent Login.
-- The music is a simple stand-in tune made in code. Steps: open the menu with sound on.
-- There is no forgotten-password option. Steps: press Parent Login, Accept, and look at the login page.
+- **Placeholder terms:** press Parent Login. The page shows lorem ipsum.
+- **No password reset:** press Parent Login, then Accept. There is no "forgot password" link.
+- **Stand-in music:** open the menu with sound on. The tune is simple and made in code.
+- **Feedback can't be skipped:** give the wrong number and press Done. The card stays for about 7 seconds while Pandu talks.
 
-## With 2 more days
+## With 2 more days, in this order
 
-- TODO: Harsh to confirm the order. Ideas: walking animation, real music, a progress page for parents, several children per parent.
+1. Test with real children and on more phones, and fix what confuses them
+2. Show parents which numbers their child finds hard (tries per number are already saved)
+3. Real background music
+4. Password reset and real terms
+5. More than one child per parent
 
 ## Time spent
 
-- TODO: total from `TIME.md`
+- About 1 hour 5 minutes so far. Sessions are in `TIME.md`.
+
+## Run it
+
+- `npm install`, copy `.env.example` to `.env`, fill it in, then `npm run dev`. `npm test` runs the tests.
+- To try logins safely: `npx firebase-tools@14 emulators:start --project demo-feed-pandu --only auth,firestore`, then `npm run dev -- --mode emulator`.
 
 ## Credits
 
-- Pandu, banana and hand: generated with Google Gemini. Voice: generated with ElevenLabs (elevenlabs.io). Font: Baloo 2 (SIL Open Font License).
+- Art: Google Gemini. Voice: ElevenLabs (elevenlabs.io). Font: Baloo 2 (SIL Open Font License).

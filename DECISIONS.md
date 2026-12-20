@@ -29,3 +29,11 @@ Format for each entry:
 - **What we did instead:** Pandu says how many he wanted, how many he was given, and whether that was too many or not enough. A card shows both amounts
 - **Why:** the child should learn whether their number was higher or lower than the one Pandu wanted
 - **Where:** `src/scenes/GameScene.js` (`retry`) and `src/ui/widgets.js` (`countCard`), commit `70ce843`. Chat: builder chat, about 19:00
+
+### 3. Pandu really walks
+
+- **Date:** 2026-12-20
+- **AI suggestion:** let Pandu bounce in his sitting pose while the scenery scrolls, and leave walking frames for later
+- **What we did instead:** a walking animation between scenes, drawn by Gemini as four frames
+- **Why:** the game design has Pandu walk to the next scene, and bouncing on the spot does not look like going somewhere
+- **Where:** `src/scenes/GameScene.js` (`walk`), commit `b476f78`. Chat: builder chat, 20 December, about 16:00
