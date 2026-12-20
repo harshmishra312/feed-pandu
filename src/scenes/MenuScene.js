@@ -86,12 +86,13 @@ export class MenuScene extends Phaser.Scene {
     try {
       await this.assets;
     } catch (error) {
-      this.startLoading(); // Ready for the next press.
+      this.assets = null; // The next press starts a new download.
       throw error;
     }
   }
 
   async play(user) {
+    if (!this.assets) this.startLoading();
     const showPercent = (value) => this.message.setText(`Loading ${Math.round(value * 100)}%`);
     if (this.load.isLoading()) {
       showPercent(this.load.progress);
