@@ -3,6 +3,7 @@ import { Background } from '../art/background.js';
 import { bubbleButton, bubblyTitle, fallingLeaves, textLink, FONT } from '../ui/widgets.js';
 import { showLogin, showParentNotice } from '../ui/parentDialogs.js';
 import { startMusic } from '../audio/sound.js';
+import { enterFullscreen } from '../ui/fullscreen.js';
 import { getStore } from '../services/store.js';
 import { loadGameAssets } from '../ui/assets.js';
 import { WIDTH, RES, useSharpCamera } from '../ui/screen.js';
@@ -69,6 +70,8 @@ export class MenuScene extends Phaser.Scene {
   }
 
   async login() {
+    // Before the login box opens, because full screen would cover an open one.
+    await enterFullscreen();
     if (!(await showParentNotice())) return;
     const user = this.store.needsLogin ? await showLogin(this.store) : { id: 'device', email: null };
     if (!user) return;
@@ -92,6 +95,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   async play(user) {
+    enterFullscreen();
     if (!this.assets) this.startLoading();
     const showPercent = (value) => this.message.setText(`Loading ${Math.round(value * 100)}%`);
     if (this.load.isLoading()) {
