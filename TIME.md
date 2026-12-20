@@ -11,6 +11,6 @@ Log every work session. Keep minutes honest; round to the nearest 5.
 | 2026-12-19 | Wrong-answer feedback, sharp text | 5       | 19:00 to 19:05. |
 | 2026-12-19 | Harsh published and tested        | 15      | Between 19:05 and 19:29. Harsh's estimate. |
 | 2026-12-20 | Walk, README and faster loading   | 15      | 16:04 to 16:18. |
-| 2026-12-20 | Full screen on phones, README     | 5       | 16:31 to 16:34. |
+| 2026-12-20 | Full screen on phones, README     | 5       | 16:31 to 16:35. |
 
 **Total minutes:** 95
