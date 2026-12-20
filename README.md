@@ -16,12 +16,12 @@ A counting game for young children. Pandu asks for 1 to 5 bananas, the child dra
 
 ## Known issues
 
-- **Blurry buttons and text (fixed in `70ce843`):** to see it, run commit `8e4af82` on a large or high-resolution screen and look at the menu buttons. The game was drawn at 1280x720 and stretched.
+- **Blurry buttons and text (fixed in `70ce843`):** to see it, run commit `8e4af82` on a large or high-resolution screen and look at the menu buttons.
 
 ## Known limitations
 
 - **No password reset:** press Parent Login, then Accept. There is no "forgot password" link.
-- **No full screen on iPhone:** open the game in Safari on an iPhone and press Parent Login. Safari there doesn't offer full screen to web pages, so its bars stay.
+- **No full screen on iPhone:** press Parent Login in Safari on an iPhone. The browser bars stay.
 
 ## With 2 more days, in this order
 
