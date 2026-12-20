@@ -37,3 +37,11 @@ Format for each entry:
 - **What we did instead:** a walking animation between scenes, drawn by Gemini as four frames
 - **Why:** the game design has Pandu walk to the next scene, and bouncing on the spot does not look like going somewhere
 - **Where:** `src/scenes/GameScene.js` (`walk`), commit `b476f78`. Chat: builder chat, 20 December, about 16:00
+
+### 4. Full screen on phones
+
+- **Date:** 2026-12-20
+- **AI suggestion:** only ask the player to turn the phone sideways
+- **What we did instead:** the game asks the browser for full screen when Parent Login or Resume is pressed, on phones only
+- **Why:** on a Samsung phone the browser's top bar did not go away, so the game was smaller
+- **Where:** `src/ui/fullscreen.js`, commit `2c17c78`. Chat: "Review the Oaks assignment folder", 20 December
